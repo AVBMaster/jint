@@ -31,6 +31,8 @@ namespace Jint.Runtime.Interop;
 /// exactly like the reflection path does.
 /// </para>
 /// </summary>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2075", Justification = "CreateDelegate on runtime method.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "Expression.Compile requires dynamic code.")]
 internal static class CompiledMethodInvoker
 {
     /// <summary>
@@ -197,6 +199,7 @@ internal static class CompiledMethodInvoker
     /// an instance method's receiver is the delegate's first parameter. Declines when the signature
     /// exceeds the available Func/Action arities or the delegate cannot be bound.
     /// </summary>
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "TryGetActionType/TryGetFuncType with runtime type arguments for delegate compilation.")]
     private static bool TryCreateInvocationDelegate(
         MethodInfo method,
         Type declaringType,

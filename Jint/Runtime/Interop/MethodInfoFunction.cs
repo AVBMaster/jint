@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -6,12 +6,11 @@ using Jint.Extensions;
 using Jint.Native;
 using Jint.Native.Function;
 
-#pragma warning disable IL2067
-#pragma warning disable IL2072
-#pragma warning disable IL3050
-
 namespace Jint.Runtime.Interop;
 
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "GetOperatorOverloadMethods on annotation-guarded types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetGenericArguments/GetParameters on annotation-guarded MethodInfo.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "MakeGenericMethod on resolved type arguments.")]
 internal sealed class MethodInfoFunction : Function
 {
     private readonly Type _targetType;
@@ -109,6 +108,9 @@ internal sealed class MethodInfoFunction : Function
         }
     }
 
+    [RequiresDynamicCode("Makes generic method with runtime type arguments")]
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2060", Justification = "GetGenericArguments on runtime MethodInfo.")]
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "MakeGenericMethod with runtime-resolved type arguments.")]
     private static MethodBase ResolveMethod(MethodDescriptor descriptor, ParameterInfo[] methodParameters, JsCallArguments arguments)
     {
         var method = descriptor.Method;
@@ -428,6 +430,9 @@ internal sealed class MethodInfoFunction : Function
 
     public override string ToString()
     {
-        return $"function {_targetType}.{_name}() {{ [native code] }}";
+        // The source a page reads for a host method names the member, not the CLR type that carries
+        // it: a browser's own method answers "function assign() { [native code] }".
+        return $"function {_name}() {{ [native code] }}";
     }
 }
+

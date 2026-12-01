@@ -669,6 +669,7 @@ public sealed partial class Engine : IDisposable
     /// <summary>
     /// Registers an object value as variable, creates an interop wrapper when needed.
     /// </summary>
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "obj is Type check branches to type-reference path.")]
     public Engine SetValue(string name, object? obj)
     {
         var value = obj is Type t
@@ -681,16 +682,17 @@ public sealed partial class Engine : IDisposable
     /// <summary>
     /// Registers an object value as variable, creates an interop wrapper when needed.
     /// </summary>
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2111", Justification = "Type passed to SetValue is already annotated.")]
     public Engine SetValue(string name, [DynamicallyAccessedMembers(InteropHelper.DefaultDynamicallyAccessedMemberTypes)] Type type)
     {
-#pragma warning disable IL2111
         return SetValue(name, TypeReference.CreateTypeReference(this, type));
-#pragma warning restore IL2111
     }
 
     /// <summary>
     /// Registers an object value as variable, creates an interop wrapper when needed.
     /// </summary>
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2062", Justification = "Generic T constrained by DynamicallyAccessedMembers.")]
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "Runtime type from 'obj is Type t' passed to SetValue(Type).")]
     public Engine SetValue<[DynamicallyAccessedMembers(InteropHelper.DefaultDynamicallyAccessedMemberTypes)] T>(string name, T? obj)
     {
         return obj is Type t

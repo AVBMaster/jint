@@ -204,6 +204,8 @@ internal static class DefaultObjectConverter
     }
 
 #if NET8_0_OR_GREATER
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2026", Justification = "Dynamic type arguments to JsonValue and JsonSerializer for JSON interop.")]
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "JsonSerializer.Deserialize with runtime type for JSON number parsing.")]
     private static JsValue? ConvertSystemTextJsonValue(Engine engine, System.Text.Json.Nodes.JsonNode value)
     {
         return value.GetValueKind() switch
@@ -211,11 +213,9 @@ internal static class DefaultObjectConverter
             System.Text.Json.JsonValueKind.Object => JsValue.FromObject(engine, value),
             System.Text.Json.JsonValueKind.Array => JsValue.FromObject(engine, value),
             System.Text.Json.JsonValueKind.String => JsString.Create(value.ToString()),
-#pragma warning disable IL2026, IL3050
             System.Text.Json.JsonValueKind.Number => ((System.Text.Json.Nodes.JsonValue) value).TryGetValue<int>(out var intValue)
                 ? JsNumber.Create(intValue)
                 : System.Text.Json.JsonSerializer.Deserialize<double>(value),
-#pragma warning restore IL2026, IL3050
             System.Text.Json.JsonValueKind.True => JsBoolean.True,
             System.Text.Json.JsonValueKind.False => JsBoolean.False,
             System.Text.Json.JsonValueKind.Undefined => JsValue.Undefined,
@@ -315,6 +315,7 @@ internal static class DefaultObjectConverter
     /// plus the flag-gated identity caches — already consulted by the caller). Multi-rank (T[,]) and
     /// non-zero-based (T[*]) arrays return false so they keep the Copy-mode failure behavior.
     /// </summary>
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "GetElementType and MakeArrayType on runtime array type.")]
     private static bool TryConvertArrayLiveView(Engine e, object v, Type arrayType, [NotNullWhen(true)] out JsValue? result)
     {
         if (arrayType.GetElementType() is not { } elementType

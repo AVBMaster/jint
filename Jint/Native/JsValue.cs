@@ -162,6 +162,7 @@ public abstract partial class JsValue : IEquatable<JsValue>
     private static readonly ConcurrentDictionary<Type, PropertyInfo?> _taskResultPropertyCache = new();
     private static readonly ConcurrentDictionary<Type, MethodInfo?> _valueTaskAsTaskMethodCache = new();
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetMethod on ValueTask<T>.AsTask via runtime type reflection.")]
     internal static JsValue ConvertAwaitableToPromise(Engine engine, object obj)
     {
         if (obj is Task task)
@@ -177,7 +178,10 @@ public abstract partial class JsValue : IEquatable<JsValue>
 
         // ValueTask<T> - use cached reflection lookup
         var objType = obj.GetType();
-        var asTask = _valueTaskAsTaskMethodCache.GetOrAdd(objType, static t => t.GetMethod(nameof(ValueTask<object>.AsTask)));
+        var asTask = _valueTaskAsTaskMethodCache.GetOrAdd(objType, static t =>
+        {
+            return t.GetMethod(nameof(ValueTask<object>.AsTask));
+        });
         if (asTask is not null)
         {
             return ConvertTaskToPromise(engine, (Task) asTask.Invoke(obj, parameters: null)!);
@@ -187,6 +191,7 @@ public abstract partial class JsValue : IEquatable<JsValue>
         return FromObject(engine, JsValue.Undefined);
     }
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetProperty on Task<T>.Result via runtime type reflection.")]
     internal static JsValue ConvertTaskToPromise(Engine engine, Task task)
     {
         // Use RegisterPromiseWithClrValue to ensure FromObject is called on the main thread,
@@ -214,7 +219,10 @@ public abstract partial class JsValue : IEquatable<JsValue>
 
                     // Use cached reflection lookup for Task<T>.Result property
                     var taskType = continuationAction.GetType();
-                    var result = _taskResultPropertyCache.GetOrAdd(taskType, static t => t.GetProperty(nameof(Task<object>.Result)));
+                    var result = _taskResultPropertyCache.GetOrAdd(taskType, static t =>
+                    {
+                        return t.GetProperty(nameof(Task<object>.Result));
+                    });
                     if (result is not null)
                     {
                         resolveClr(result.GetValue(continuationAction));

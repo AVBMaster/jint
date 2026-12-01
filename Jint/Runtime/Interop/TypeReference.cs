@@ -7,10 +7,9 @@ using Jint.Native.Symbol;
 using Jint.Runtime.Descriptors;
 using Jint.Runtime.Interop.Reflection;
 
-#pragma warning disable IL2072
-
 namespace Jint.Runtime.Interop;
 
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetConstructors/GetMember on annotation-guarded ReferenceType.")]
 public sealed class TypeReference : Constructor, IObjectWrapper
 {
     private static readonly JsString _name = new("typereference");
@@ -33,6 +32,7 @@ public sealed class TypeReference : Constructor, IObjectWrapper
         PreventExtensions();
     }
 
+    [DynamicallyAccessedMembers(InteropHelper.DefaultDynamicallyAccessedMemberTypes)]
     public Type ReferenceType { get; }
 
     public static TypeReference CreateTypeReference<
@@ -58,6 +58,7 @@ public sealed class TypeReference : Constructor, IObjectWrapper
 
     private readonly record struct MethodResolverState(Engine Engine, JsCallArguments Arguments);
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetConstructors on runtime type for constructor resolution.")]
     public override ObjectInstance Construct(JsCallArguments arguments, JsValue newTarget)
     {
         static ObjectInstance ObjectCreator(Engine engine, Realm realm, ObjectCreateState state)
@@ -427,3 +428,4 @@ public sealed class TypeReference : Constructor, IObjectWrapper
         return "[CLR type: " + ReferenceType + "]";
     }
 }
+

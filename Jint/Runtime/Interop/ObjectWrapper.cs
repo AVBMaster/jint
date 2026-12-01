@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -10,15 +10,17 @@ using Jint.Native.Symbol;
 using Jint.Runtime.Descriptors;
 using Jint.Runtime.Interop.Reflection;
 
-#pragma warning disable IL2067
-#pragma warning disable IL2072
-#pragma warning disable IL2075
-
 namespace Jint.Runtime.Interop;
 
 /// <summary>
 /// Wraps a CLR instance
 /// </summary>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "GetOperatorOverloadMethods on annotation-guarded types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetProperties/GetMethods/GetFields on annotation-guarded type.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2075", Justification = "GetInterfaces on annotation-guarded type.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2055", Justification = "MakeGenericType with runtime generic argument 鈥?covered by method annotations.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2076", Justification = "Generic argument mismatch in TryBuildArrayLikeWrapper 鈥?runtime type cannot be statically verified.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "MakeGenericType on runtime type in TryBuildArrayLikeWrapper.")]
 public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWrapper>
 {
     internal readonly TypeDescriptor _typeDescriptor;
@@ -31,14 +33,14 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
     private readonly bool _immutableCrossing;
 
     /// <summary>
-    /// Memoized results of the dictionary-key lane, populated only while <see cref="_immutableCrossing"/> —
+    /// Memoized results of the dictionary-key lane, populated only while <see cref="_immutableCrossing"/> 鈥?
     /// the host's promise that the target's key set and values do not change is the whole warrant for it.
     /// <para>
     /// Deliberately a store of its own rather than the inherited <c>_properties</c>. That keeps every existing
     /// observable of the wrapper untouched: the memo is invisible to <see cref="GetOwnPropertyKeys"/> (which
     /// stays live from the target), never bumps <c>_propertiesVersion</c> so no unrelated inline cache is
     /// invalidated as keys are memoized, and stays unambiguously distinguishable from a descriptor a script
-    /// actually defined — which is what lets a write evict exactly the memo and nothing else. It also cannot
+    /// actually defined 鈥?which is what lets a write evict exactly the memo and nothing else. It also cannot
     /// shadow <c>_properties</c>: a key is only memoized once that store has been shown not to hold it, and
     /// every path that can add one afterwards drops the memo first.
     /// </para>
@@ -48,7 +50,7 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
     internal ObjectWrapper(
         Engine engine,
         object obj,
-        Type? type = null)
+        [DynamicallyAccessedMembers(InteropHelper.DefaultDynamicallyAccessedMemberTypes)] Type? type = null)
         // Member access resolves against the wrapped CLR object, not ordinary own-property-then-prototype
         // lookup, so the prototype-method inline cache must skip this receiver and any object whose
         // prototype is a wrapper. See InternalTypes.ExoticGet. Stated through the internal constructor rather
@@ -162,6 +164,7 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
 
     private static readonly ConcurrentDictionary<Type, ArrayLikeWrapperFactory?> _arrayLikeWrapperResolution = new();
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetConstructors/GetInterfaces on runtime array-like type.")]
     private static bool TryBuildArrayLikeWrapper(
         Engine engine,
         object target,
@@ -175,10 +178,6 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
         // virtual call into the cached factory
         var factory = _arrayLikeWrapperResolution.GetOrAdd(type, static t =>
         {
-#pragma warning disable IL2055
-#pragma warning disable IL2070
-#pragma warning disable IL3050
-
             Type? factoryType = null;
 
             // single-rank zero-based CLR arrays (T[]) get a fixed-size live wrapper; T[] implements
@@ -215,9 +214,6 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
                     }
                 }
             }
-#pragma warning restore IL3050
-#pragma warning restore IL2070
-#pragma warning restore IL2055
 
             if (factoryType is null)
             {
@@ -687,7 +683,7 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
         }
         else if (includeStrings && this is ArrayLikeWrapper arrayLike)
         {
-            // array-like views enumerate like JS arrays: index keys, not reflected CLR member names —
+            // array-like views enumerate like JS arrays: index keys, not reflected CLR member names 鈥?
             // Object.keys / for-in / spread over a wrapped array or list must yield "0".."n-1"
             // (members like Length or Count stay accessible, they just don't enumerate). Dictionary-shaped
             // targets (e.g. Newtonsoft's JObject, which is both IDictionary<string,_> and IList<_>)
@@ -790,7 +786,7 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
 
         if (!property.IsString() && _typeDescriptor.IsNonStringKeyedGenericDictionary)
         {
-            // non-string-keyed CLR generic dictionary — resolve via underlying CLR key, not string
+            // non-string-keyed CLR generic dictionary 鈥?resolve via underlying CLR key, not string
             if (TryConvertJsValueToDictionaryKey(property, _typeDescriptor.GenericDictionaryKeyType!, out var clrKey))
             {
                 var found = _typeDescriptor.TryGetDictionaryValue(Target, clrKey!, out var raw);
@@ -919,14 +915,14 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
 
     /// <summary>
     /// Drops the whole crossing memo. Called from every path that can put a descriptor for an arbitrary key
-    /// into <c>_properties</c>, which must win over the memo from then on — <c>Object.freeze</c>,
+    /// into <c>_properties</c>, which must win over the memo from then on 鈥?<c>Object.freeze</c>,
     /// <c>Object.defineProperty</c> and a direct host <see cref="SetOwnProperty"/>. Dropping everything
     /// rather than one key is deliberate: these are rare, and a key whose descriptor now lives in
     /// <c>_properties</c> is answered from there before the dictionary lane is reached again, so it simply
     /// never re-enters the memo.
     /// <para>
     /// Also the escape hatch for a subclass whose write path does not reach <see cref="Set"/>'s per-key
-    /// eviction — <see cref="ArrayLikeWrapper"/> serves length and fixed-size index writes itself. Such a
+    /// eviction 鈥?<see cref="ArrayLikeWrapper"/> serves length and fixed-size index writes itself. Such a
     /// target only ever carries a memo when it is dictionary-shaped as well (Newtonsoft's <c>JObject</c> is
     /// both), which is exactly when a length write can invalidate arbitrary keys.
     /// </para>
@@ -936,7 +932,7 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
     /// <summary>
     /// Per-AST-node inline-cache support (see the wrapper member lane in
     /// <see cref="Runtime.Interpreter.Expressions.JintMemberExpression"/>): returns the already-stored own
-    /// descriptor a member read/write would consult, when — and only when — caching it per call site is
+    /// descriptor a member read/write would consult, when 鈥?and only when 鈥?caching it per call site is
     /// sound. The result is exactly what <see cref="Get"/> / <see cref="Set"/> resolve through
     /// <c>TryGetProperty</c> once <see cref="GetOwnProperty(JsValue)"/> has stored the member (a live
     /// <see cref="Descriptors.Specialized.ReflectionDescriptor"/> for CLR properties/fields, so every use
@@ -950,7 +946,7 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
     /// <item>the target is a dictionary (member values are dynamic; descriptors are created fresh per access),</item>
     /// <item>a custom <see cref="Options.InteropOptions.MemberAccessor"/> is configured (stay conservative),</item>
     /// <item>the name is <c>length</c> on an <see cref="ICollection"/> target (<see cref="Get"/> serves the live count ahead of any stored descriptor),</item>
-    /// <item>the member has not been resolved-and-stored yet — the caller's slow path performs the store (bumping the version) so a later populate succeeds.</item>
+    /// <item>the member has not been resolved-and-stored yet 鈥?the caller's slow path performs the store (bumping the version) so a later populate succeeds.</item>
     /// </list>
     /// </remarks>
     internal PropertyDescriptor? TryGetInlineCacheableDescriptor(JsString property)
@@ -1180,3 +1176,4 @@ public class ObjectWrapper : ObjectInstance, IObjectWrapper, IEquatable<ObjectWr
         }
     }
 }
+

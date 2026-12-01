@@ -1,17 +1,11 @@
-#if NET8_0_OR_GREATER
+﻿#if NET8_0_OR_GREATER
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Expression = System.Linq.Expressions.Expression;
-
-// The invoker is compiled with System.Linq.Expressions and only ever binds publicly visible types
-// (guarded below), so the generated dynamic method needs no reflection-visibility relaxation.
-// IL2075/IL3050 cover the reflection + dynamic-code use, which is gated behind
-// RuntimeFeature.IsDynamicCodeCompiled before anything is built.
-#pragma warning disable IL2075
-#pragma warning disable IL3050
 
 namespace Jint.Runtime.Interop;
 
@@ -22,12 +16,12 @@ namespace Jint.Runtime.Interop;
 /// <para>
 /// The thunk is keyed on the delegate <em>type</em> rather than on the target method, because that
 /// type alone fixes the invocation signature. Going through <c>Invoke</c> also keeps the thunk
-/// semantically identical to <see cref="Delegate.DynamicInvoke"/> for every delegate shape —
-/// multicast invocation lists, closures and open-instance delegates included — so no per-shape
+/// semantically identical to <see cref="Delegate.DynamicInvoke"/> for every delegate shape 鈥?
+/// multicast invocation lists, closures and open-instance delegates included 鈥?so no per-shape
 /// eligibility reasoning is needed; only types the generated code cannot reference are declined.
-/// The signature it binds is the delegate type's own, which is not always its target method's — an
+/// The signature it binds is the delegate type's own, which is not always its target method's 鈥?an
 /// open-instance delegate declares the receiver as an <c>Invoke</c> parameter while the
-/// <see cref="MethodInfo"/> behind it does not — so the arity is reported back and the caller only
+/// <see cref="MethodInfo"/> behind it does not 鈥?so the arity is reported back and the caller only
 /// uses the thunk for an argument list of exactly that length.
 /// </para>
 /// <para>
@@ -36,6 +30,8 @@ namespace Jint.Runtime.Interop;
 /// reflection path produced them.
 /// </para>
 /// </summary>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2075", Justification = "GetGenericArguments on visible delegate type.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "Expression.Compile + dynamic method generation gated by RuntimeFeature.IsDynamicCodeCompiled.")]
 internal static class CompiledDelegateInvoker
 {
     internal delegate object? Invoker(Delegate target, object?[] arguments);
@@ -44,7 +40,7 @@ internal static class CompiledDelegateInvoker
     /// The one- and two-parameter twins of <see cref="Invoker"/>: same thunk, same casts, but the
     /// arguments arrive in registers instead of an array the caller has to allocate and fill first.
     /// A delegate type's arity is fixed at build time, so exactly one of them is ever built (and only
-    /// for arity 1 or 2 — the arities the arity-specialized call lane offers).
+    /// for arity 1 or 2 鈥?the arities the arity-specialized call lane offers).
     /// </summary>
     internal delegate object? Invoker1(Delegate target, object? argument0);
 
@@ -52,7 +48,7 @@ internal static class CompiledDelegateInvoker
     internal delegate object? Invoker2(Delegate target, object? argument0, object? argument1);
 
     /// <summary>
-    /// A built thunk together with the signature it binds — the delegate type's own <c>Invoke</c> signature,
+    /// A built thunk together with the signature it binds 鈥?the delegate type's own <c>Invoke</c> signature,
     /// which the caller has to check against the target method before using the thunk.
     /// <see cref="Invoke"/> is <see langword="null"/> for a declined delegate type, in which case every other
     /// member is <see langword="null"/> as well. <see cref="Invoke1"/>/<see cref="Invoke2"/> are the
@@ -70,7 +66,7 @@ internal static class CompiledDelegateInvoker
 
     // Process-wide L2 cache; a null thunk is the "known ineligible" sentinel so a declined delegate
     // type is never re-probed. Keyed on a Type, which pins nothing the delegate instance did not
-    // already pin, and the compiled thunk closes over no engine state — one entry serves every
+    // already pin, and the compiled thunk closes over no engine state 鈥?one entry serves every
     // engine in the process. A concurrent duplicate build is benign; one thunk is discarded.
     private static readonly ConcurrentDictionary<Type, CompiledInvoker> _cache = new();
 
@@ -99,6 +95,7 @@ internal static class CompiledDelegateInvoker
         });
     }
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetMethod/GetParameters on delegate Invoke method.")]
     private static bool TryBuild(Type delegateType, out CompiledInvoker result)
     {
         result = default;
@@ -146,7 +143,7 @@ internal static class CompiledDelegateInvoker
         }
 
         // The register-passing twin for the arities the arity-specialized call lane serves. It is a
-        // pure convenience for the caller — same delegate type, same casts, same exceptions — so
+        // pure convenience for the caller 鈥?same delegate type, same casts, same exceptions 鈥?so
         // failing to build one is not a reason to decline the array-shaped thunk.
         Invoker1? invoker1 = null;
         Invoker2? invoker2 = null;
@@ -208,3 +205,4 @@ internal static class CompiledDelegateInvoker
     private static bool IsBindable(Type type) => !type.IsByRef && !type.IsPointer && type.IsVisible;
 }
 #endif
+

@@ -1,9 +1,9 @@
-﻿using Jint.Native;
+﻿using System.Diagnostics.CodeAnalysis;
+using Jint.Native;
 
 namespace Jint.Runtime.Interop;
 
-#pragma warning disable IL2072
-
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "CreateTypeReference called with annotation from object runtime type.")]
 internal sealed class ClrHelper
 {
     // Snapshot, like every other engine-visible reading of this option: it is settled once the engine's
@@ -93,3 +93,4 @@ internal sealed class ClrHelper
         }
     }
 }
+

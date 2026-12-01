@@ -1,4 +1,5 @@
-﻿using System.Dynamic;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Dynamic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -191,6 +192,7 @@ public class Options
     /// Called by the <see cref="Engine"/> instance that loads this <see cref="Options" />
     /// once it is loaded.
     /// </summary>
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2026", Justification = "Activator.CreateInstance on CLR types for interop globals.")]
     internal void Apply(Engine engine)
     {
         // Modules must exist before the configuration callbacks run: a host's
@@ -206,7 +208,6 @@ public class Options
         // add missing bits if needed
         if (Interop.Enabled)
         {
-#pragma warning disable IL2026
 
             engine.Realm.GlobalObject.SetProperty("System", new PropertyDescriptor(new NamespaceReference(engine, "System"), PropertyFlag.AllForbidden));
 
@@ -218,7 +219,6 @@ public class Options
 
             engine.Realm.GlobalObject.SetProperty("clrHelper", new PropertyDescriptor(ObjectWrapper.Create(engine, new ClrHelper(Interop)), PropertyFlag.AllForbidden));
 
-#pragma warning restore IL2026
         }
 
         if (Interop.ExtensionMethodTypes.Count > 0)

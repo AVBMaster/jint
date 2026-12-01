@@ -1,11 +1,9 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using Jint.Native;
 using Jint.Native.Object;
 using Jint.Runtime.Descriptors;
-
-#pragma warning disable IL3050
 
 namespace Jint.Runtime.Interop;
 
@@ -16,6 +14,7 @@ namespace Jint.Runtime.Interop;
 /// level of the current namespace
 /// </summary>
 [RequiresUnreferencedCode("Dynamic loading")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "MakeGenericType and type resolution are dynamic by design for namespace references.")]
 public class NamespaceReference : ObjectInstance, ICallable
 {
     private readonly string? _path;
@@ -211,3 +210,4 @@ public class NamespaceReference : ObjectInstance, ICallable
         return "[CLR namespace: " + _path + "]";
     }
 }
+

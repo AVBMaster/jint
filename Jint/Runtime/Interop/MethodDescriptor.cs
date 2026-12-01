@@ -1,14 +1,14 @@
-using Jint.Native;
+﻿using Jint.Native;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Jint.Extensions;
 
-#pragma warning disable IL2072
-
 namespace Jint.Runtime.Interop;
 
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetParameters/GetGenericArguments on annotation-guarded MethodBase.")]
 internal sealed class MethodDescriptor
 {
     internal MethodDescriptor(MethodBase method)
@@ -119,38 +119,38 @@ internal sealed class MethodDescriptor
     public bool IsExtensionMethod { get; }
 
     /// <summary>
-    /// Cached <see cref="MethodBase.IsGenericMethod"/> — the reflection property is a per-call
+    /// Cached <see cref="MethodBase.IsGenericMethod"/> 鈥?the reflection property is a per-call
     /// hotspot in argument binding, so it is computed once in the constructor.
     /// </summary>
     public bool IsGenericMethod { get; }
 
     /// <summary>
     /// Cached "<see cref="Method"/> is a <see cref="MethodInfo"/> whose
-    /// <see cref="MethodBase.IsGenericMethodDefinition"/> is true" — same rationale as
+    /// <see cref="MethodBase.IsGenericMethodDefinition"/> is true" 鈥?same rationale as
     /// <see cref="IsGenericMethod"/>, it is read per call while resolving a generic method.
     /// </summary>
     public bool IsGenericMethodDefinition { get; }
 
     /// <summary>
-    /// Cached <see cref="MethodBase.IsStatic"/> — read on every call to decide whether the receiver
+    /// Cached <see cref="MethodBase.IsStatic"/> 鈥?read on every call to decide whether the receiver
     /// has to be type-checked, and the virtual reflection property shows up in interop call profiles.
     /// </summary>
     public bool IsStatic { get; }
 
     /// <summary>
-    /// Cached <see cref="MemberInfo.DeclaringType"/> — read on every call to validate the receiver.
+    /// Cached <see cref="MemberInfo.DeclaringType"/> 鈥?read on every call to validate the receiver.
     /// </summary>
     public Type? DeclaringType { get; }
 
     /// <summary>
     /// Cached <see cref="MethodInfo.ReturnType"/>, or <see langword="null"/> when <see cref="Method"/>
-    /// is a <see cref="ConstructorInfo"/> — read on every call to map the CLR result back to a
+    /// is a <see cref="ConstructorInfo"/> 鈥?read on every call to map the CLR result back to a
     /// <see cref="JsValue"/>.
     /// </summary>
     public Type? ReturnType { get; }
 
     /// <summary>
-    /// Facts about each parameter type that argument binding consults on every call — computed
+    /// Facts about each parameter type that argument binding consults on every call 鈥?computed
     /// once so the per-call loop avoids reflection checks (and the boxing ToObject detour that
     /// only generic-shaped parameters need). Valid for <see cref="Parameters"/> only; a resolved
     /// generic method's parameters must be re-classified with <see cref="ComputeParameterFlags"/>.
@@ -233,13 +233,13 @@ internal sealed class MethodDescriptor
     // argument: descriptors are shared across engines whose filters differ, so the filter
     // reference is the memo key; only the negative verdict is stored, written after that filter
     // answered and compared only by reference, so an unsynchronized stale read can at worst
-    // recompute — never wrongly bypass a converter. The affirmative verdict takes the call off
+    // recompute 鈥?never wrongly bypass a converter. The affirmative verdict takes the call off
     // the compiled lane entirely, a path far more expensive than the probe this memo saves.
     private ObjectConverterTypeFilter? _returnTypeUnclaimedBy;
 
     /// <summary>
     /// Whether <paramref name="filter"/> claims this method's return type, with the negative
-    /// answer — the one every call on the compiled lane has to have — memoized per filter.
+    /// answer 鈥?the one every call on the compiled lane has to have 鈥?memoized per filter.
     /// </summary>
     internal bool ReturnTypeClaimedBy(ObjectConverterTypeFilter filter)
     {
@@ -279,7 +279,7 @@ internal sealed class MethodDescriptor
 
     /// <summary>
     /// Returns a compiled delegate that binds and invokes this method without the per-call
-    /// <c>object?[]</c> parameter array, argument boxing, boxed return, and return-mapper lookup —
+    /// <c>object?[]</c> parameter array, argument boxing, boxed return, and return-mapper lookup 鈥?
     /// or <see langword="null"/> when the method is ineligible or the runtime cannot compile the
     /// delegate to native code. Only usable for single-candidate call sites.
     /// </summary>
@@ -664,9 +664,10 @@ internal enum InteropParameterFlags : byte
     /// <summary>The parameter accepts a JsValue directly, no conversion needed.</summary>
     JsValueAssignable = 1,
 
-    /// <summary>Generic parameter or generic type — the only shapes the generic-binding probe can match.</summary>
+    /// <summary>Generic parameter or generic type 鈥?the only shapes the generic-binding probe can match.</summary>
     GenericLike = 2,
 
     /// <summary>The parameter is exactly JsValue[] (the params JsValue[] host signature).</summary>
     JsValueArray = 4,
 }
+

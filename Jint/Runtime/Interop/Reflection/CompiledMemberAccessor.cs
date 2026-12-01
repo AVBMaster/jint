@@ -14,9 +14,6 @@ using ConditionalExpression = System.Linq.Expressions.ConditionalExpression;
 // (JsValue implicit operators, JsValueExtensions accessors, JsValue.Null, Math.Floor) so the
 // generated dynamic methods need no reflection-visibility relaxation. IL2075/IL3050 cover the
 // reflection + dynamic-code use, which is gated behind RuntimeFeature.IsDynamicCodeCompiled.
-#pragma warning disable IL2075
-#pragma warning disable IL3050
-
 namespace Jint.Runtime.Interop.Reflection;
 
 /// <summary>
@@ -51,6 +48,8 @@ namespace Jint.Runtime.Interop.Reflection;
 /// <see cref="MemberInfo"/> keeps its declaring assembly alive for the process lifetime.
 /// </para>
 /// </summary>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2075", Justification = "CreateDelegate on runtime method.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "Expression.TryGetActionType/TryGetFuncType require dynamic code.")]
 internal static class CompiledMemberAccessor
 {
     /// <summary>

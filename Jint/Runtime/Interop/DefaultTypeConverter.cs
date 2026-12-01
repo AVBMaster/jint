@@ -11,15 +11,15 @@ using Jint.Native;
 using Jint.Native.Function;
 using Expression = System.Linq.Expressions.Expression;
 
-#pragma warning disable IL2026
-#pragma warning disable IL2062
-#pragma warning disable IL2067
-#pragma warning disable IL2070
-#pragma warning disable IL2072
-#pragma warning disable IL3050
-
 namespace Jint.Runtime.Interop;
 
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2026", Justification = "Activator.CreateInstance on annotation-guarded types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2062", Justification = "Activator.CreateInstance with runtime type parameter.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "GetOperatorOverloadMethods on annotation-guarded types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetElementType/GetInterfaces on annotation-guarded types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetProperties/GetMethods/GetConstructors on annotation-guarded types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2080", Justification = "Static constructor reflection — member accessors derived from known types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "MakeGenericType on runtime type argument in generic collection conversion.")]
 public class DefaultTypeConverter : ITypeConverter
 {
     private readonly Engine _engine;
@@ -523,6 +523,7 @@ public class DefaultTypeConverter : ITypeConverter
         return value;
     }
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2060", Justification = "MakeGenericMethod on Task.FromResult/ValueTask.FromResult with runtime type argument.")]
     private static MethodInfo? GetFromResultMethod(TypeConversionKey key)
     {
         var (target, taskType) = key;
@@ -583,3 +584,4 @@ public class DefaultTypeConverter : ITypeConverter
     }
 
 }
+

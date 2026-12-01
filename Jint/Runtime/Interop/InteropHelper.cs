@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using Jint.Extensions;
@@ -6,8 +6,7 @@ using Jint.Native;
 
 namespace Jint.Runtime.Interop;
 
-#pragma warning disable IL2072
-
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetInterfaces/GetGenericArguments on annotation-guarded types.")]
 internal sealed class InteropHelper
 {
     internal const DynamicallyAccessedMemberTypes DefaultDynamicallyAccessedMemberTypes = DynamicallyAccessedMemberTypes.PublicConstructors
@@ -475,3 +474,4 @@ internal sealed class InteropHelper
         return MethodMatches.Sorted(matchingByParameterCount);
     }
 }
+

@@ -88,6 +88,8 @@ public sealed class ShadowRealm : ObjectInstance
         return this;
     }
 
+    [RequiresUnreferencedCode("Object passed to SetValue is inspected via reflection")]
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "obj.GetType() produces runtime type for reflection.")]
     public ShadowRealm SetValue(string name, object obj)
     {
         var value = obj is Type t

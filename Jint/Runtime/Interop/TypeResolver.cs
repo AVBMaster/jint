@@ -6,24 +6,12 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Jint.Runtime.Interop.Reflection;
 
-#pragma warning disable IL2067
-#pragma warning disable IL2070
-#pragma warning disable IL2072
-#pragma warning disable IL2075
-
 namespace Jint.Runtime.Interop;
 
-/// <summary>
-/// Interop strategy for resolving types and members.
-/// </summary>
-/// <remarks>
-/// Holds the cache of resolved CLR member accessors, so the same instance should be shared between engines:
-/// resolving a member — and compiling the delegates that read and write it — then happens once per member
-/// rather than once per member per engine, which matters most for embedders that construct a fresh engine per
-/// operation. The cache keeps the reflected <see cref="Type"/>s alive for as long as the resolver lives, and
-/// <see cref="Default"/> lives for the process; give a resolver of your own to engines that must not outlive
-/// the types they touch.
-/// </remarks>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "Member types resolved via annotation-guided reflection; runtime types covered by parameter annotations.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetElementType/GetInterfaces on annotation-guarded types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetProperties/GetMethods/GetNestedType on types carrying DynamicallyAccessedMembers annotation.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2075", Justification = "GetInterfaces on annotation-guarded type.")]
 public sealed class TypeResolver
 {
     public static readonly TypeResolver Default = new();
@@ -187,7 +175,7 @@ public sealed class TypeResolver
 
     internal ReflectionAccessor GetAccessor(
         Engine engine,
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.Interfaces)] Type type,
+        [DynamicallyAccessedMembers(InteropHelper.DefaultDynamicallyAccessedMemberTypes | DynamicallyAccessedMemberTypes.Interfaces)] Type type,
         string member,
         MemberResolutionRequirement requirement,
         bool throwOnError = true,
@@ -878,3 +866,4 @@ internal readonly struct InteropResolutionProfile : IEquatable<InteropResolution
 
     public static bool operator !=(InteropResolutionProfile left, InteropResolutionProfile right) => !left.Equals(right);
 }
+

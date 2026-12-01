@@ -8,15 +8,14 @@ using Jint.Extensions;
 using Jint.Native;
 using Jint.Native.Function;
 
-#pragma warning disable IL2072
-#pragma warning disable IL3050
-
 namespace Jint.Runtime.Interop;
 
 /// <summary>
 /// Represents a FunctionInstance wrapper around a CLR method. This is used by user to pass
 /// custom methods to the engine.
 /// </summary>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetMethod(GetParameters) on delegate Invoke method.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "DynamicInvoke and compilation on runtime delegate types.")]
 internal sealed class DelegateWrapper : Function
 {
     private static readonly JsString _name = new JsString("delegate");
@@ -550,3 +549,4 @@ internal sealed class DelegateMetadata
     }
 #endif
 }
+

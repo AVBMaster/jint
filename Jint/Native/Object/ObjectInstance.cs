@@ -845,7 +845,7 @@ public partial class ObjectInstance : JsValue, IEquatable<ObjectInstance>
     /// per key with nothing to find. An inconclusive probe answers <see langword="false"/>, which forgoes a
     /// check and never changes behaviour.
     /// </summary>
-    [UnconditionalSuppressMessage("Trimming", "IL2070",
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070",
         Justification = "Reads one well-known virtual member of this very type's own hierarchy, which the trimmer keeps because the engine calls it virtually. If the metadata is unavailable the probe answers false, which only forgoes a verification that is itself opt-in.")]
     private static bool ProbeIsHostDeclared(Type type)
     {
@@ -898,7 +898,7 @@ public partial class ObjectInstance : JsValue, IEquatable<ObjectInstance>
     /// <em>set</em> side for the hook, where the engine then calls the base implementation through the vtable
     /// and gets the descriptor-driven answer anyway.
     /// </remarks>
-    [UnconditionalSuppressMessage("Trimming", "IL2070",
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070",
         Justification = "Reads two well-known virtual members of this very type's own hierarchy, which the trimmer keeps because the engine calls them virtually. If the metadata is unavailable the probe answers ExoticGet without OwnValueHook, which is the conservative outcome for both and preserves observable behaviour.")]
     private static InternalTypes ProbeAccessSemantics(Type type)
     {
@@ -3131,3 +3131,4 @@ public partial class ObjectInstance : JsValue, IEquatable<ObjectInstance>
         private string DebugToString() => new JsonSerializer(_obj._engine).Serialize(_obj, Undefined, "  ").ToString();
     }
 }
+

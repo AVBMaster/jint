@@ -327,6 +327,7 @@ internal sealed class JintUnaryExpression : JintExpression
         return JsBigInt.Create(BigInteger.Negate(bigInt));
     }
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetOperatorOverloadMethods on annotation-guarded types for operator resolution.")]
     internal static bool TryOperatorOverloading(EvaluationContext context, JsValue value, string clrName, [NotNullWhen(true)] out JsValue? result)
     {
         var operand = value.ToObject();

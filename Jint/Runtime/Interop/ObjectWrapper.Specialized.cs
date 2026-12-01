@@ -45,6 +45,8 @@ internal abstract class ArrayLikeWrapper : ObjectWrapper
     /// </summary>
     private readonly bool _elementAccessMayRunHostCode;
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "base(engine, obj, type) branches on runtime type.")]
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2069", Justification = "base call passes runtime type to ObjectWrapper.")]
     protected ArrayLikeWrapper(
         Engine engine,
         object obj,

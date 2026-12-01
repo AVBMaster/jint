@@ -6,10 +6,9 @@ using Jint.Native;
 using Jint.Runtime.Descriptors;
 using Jint.Runtime.Descriptors.Specialized;
 
-#pragma warning disable IL2067
-
 namespace Jint.Runtime.Interop.Reflection;
 
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "TryConvert on runtime type from indexer metadata.")]
 internal sealed class IndexerAccessor : ReflectionAccessor
 {
     private readonly object _key;

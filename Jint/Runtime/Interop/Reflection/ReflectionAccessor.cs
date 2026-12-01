@@ -6,15 +6,14 @@ using Jint.Native;
 using Jint.Runtime.Descriptors;
 using Jint.Runtime.Descriptors.Specialized;
 
-#pragma warning disable IL2098
-#pragma warning disable IL2072
-#pragma warning disable IL2077
-
 namespace Jint.Runtime.Interop.Reflection;
 
 /// <summary>
 /// Strategy to read and write CLR object properties and fields.
 /// </summary>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2098", Justification = "DynamicallyAccessedMembers cannot apply to non-Type parameters.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "Reflection on runtime type from ObjectWrapper.Target.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2077", Justification = "Type field stores runtime type from reflection.")]
 internal abstract class ReflectionAccessor
 {
     private readonly Type? _memberType;

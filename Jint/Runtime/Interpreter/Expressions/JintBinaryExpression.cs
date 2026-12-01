@@ -749,6 +749,7 @@ internal abstract class JintBinaryExpression : JintExpression
 
     private readonly record struct MethodResolverState(JsCallArguments Arguments);
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetOperatorOverloadMethods on annotation-guarded types for operator resolution.")]
     internal static bool TryOperatorOverloading(
         EvaluationContext context,
         JsValue leftValue,

@@ -50,15 +50,14 @@ internal static class ReflectionExtensions
 
     private static readonly ConcurrentDictionary<Type, List<MethodInfo>> _operatorOverloadMethodCache = new();
 
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetMethods on annotation-guarded type for operator overload discovery.")]
     internal static List<MethodInfo> GetOperatorOverloadMethods([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] this Type type)
     {
         return _operatorOverloadMethodCache.GetOrAdd(type, static t =>
         {
-#pragma warning disable IL2070
             return t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)
                 .Where(static m => m.IsSpecialName)
                 .ToList();
-#pragma warning restore IL2070
         });
     }
 

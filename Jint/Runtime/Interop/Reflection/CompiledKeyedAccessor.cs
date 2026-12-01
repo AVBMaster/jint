@@ -1,8 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 #if NET8_0_OR_GREATER
 using System.Collections.Concurrent;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using Expression = System.Linq.Expressions.Expression;
@@ -40,6 +40,8 @@ namespace Jint.Runtime.Interop.Reflection;
 /// process lifetime.
 /// </para>
 /// </summary>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2075", Justification = "CreateDelegate on runtime method.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "Expression.Compile requires dynamic code.")]
 internal static class CompiledKeyedAccessor
 {
     /// <summary>

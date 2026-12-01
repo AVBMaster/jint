@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
@@ -19,9 +19,9 @@ public partial class Engine
     public partial class AdvancedOperations
     {
         /// <summary>
-        /// Captures the engine's current global bindings — the global object's own properties (string and
+        /// Captures the engine's current global bindings 鈥?the global object's own properties (string and
         /// symbol), its prototype and extensibility, and the set of top-level lexical (let/const/class)
-        /// declarations — so that <see cref="RestoreGlobalSnapshot"/> can later return the engine to this
+        /// declarations 鈥?so that <see cref="RestoreGlobalSnapshot"/> can later return the engine to this
         /// exact global surface without rebuilding the engine. Capture after host configuration
         /// (<see cref="Engine.SetValue(string, JsValue)"/> calls, module setup) and before evaluating
         /// scripts.
@@ -34,7 +34,7 @@ public partial class Engine
         /// </para>
         /// <para>
         /// <b>Lifetime.</b> A snapshot keeps the engine, its global object and environment, and every captured
-        /// descriptor — and through those, every value a global referenced at capture time — strongly
+        /// descriptor 鈥?and through those, every value a global referenced at capture time 鈥?strongly
         /// reachable. It can only be restored on the engine it came from. Do not cache one past the lifetime
         /// of that engine: it pins the engine and its whole realm, and a snapshot taken over a global holding
         /// a large object graph pins that too.
@@ -42,7 +42,7 @@ public partial class Engine
         /// <para>
         /// <b>What a snapshot can see.</b> Only properties the engine itself stores. A descriptor subclass
         /// that overrides <see cref="Runtime.Descriptors.PropertyDescriptor.CustomValue"/> and keeps the value
-        /// in state of its own — a field, a CLR property, a lookup against live host data — is captured and
+        /// in state of its own 鈥?a field, a CLR property, a lookup against live host data 鈥?is captured and
         /// reinstated by <em>reference</em>, and its attribute flags are reverted, but its value is not: the
         /// engine cannot revert what it cannot see, and writing the inherited value field would only
         /// desynchronize it from the value reads resolve to. Keep the value in the inherited field (the plain
@@ -50,7 +50,7 @@ public partial class Engine
         /// </para>
         /// <para>
         /// <b>Representation.</b> If a host-substituted global is a hidden-class object, capturing normalizes
-        /// it to the property-dictionary representation, permanently — the snapshot's storage model is the
+        /// it to the property-dictionary representation, permanently 鈥?the snapshot's storage model is the
         /// dictionary one, and the conversion is one-way. The built-in global object is never affected; it
         /// uses the shared built-in layout, which capture and restore handle in full fidelity.
         /// </para>
@@ -87,9 +87,9 @@ public partial class Engine
         /// }
         /// </code>
         /// The <c>finally</c> is the point: a script that throws still declared its globals, and restoring
-        /// only on the success path hands them to the next caller — <see cref="WithRestoredGlobals"/> is that
+        /// only on the success path hands them to the next caller 鈥?<see cref="WithRestoredGlobals"/> is that
         /// <c>try</c>/<c>finally</c> in one call, for a host that would rather not spell it out. The
-        /// <c>ToObject()</c> is deliberate too —
+        /// <c>ToObject()</c> is deliberate too 鈥?
         /// returning CLR values means nothing the caller keeps depends on the engine still being in the state
         /// that produced it. With the asynchronous entry points
         /// (<c>EvaluateAsync</c>/<c>ExecuteAsync</c>/<c>InvokeAsync</c>) await the returned <c>Task</c> before
@@ -98,7 +98,7 @@ public partial class Engine
         /// </example>
         /// <returns>An opaque snapshot for <see cref="RestoreGlobalSnapshot"/>.</returns>
         /// <exception cref="NotSupportedException">The realm's global object overrides one of the property
-        /// storage virtuals (<c>GetOwnProperty</c>, <c>Set</c>, …), so it resolves own properties from state
+        /// storage virtuals (<c>GetOwnProperty</c>, <c>Set</c>, 鈥?, so it resolves own properties from state
         /// outside the engine's tables and cannot be captured or restored.</exception>
         public GlobalSnapshot CaptureGlobalSnapshot() => GlobalSnapshot.Capture(_engine);
 
@@ -106,12 +106,12 @@ public partial class Engine
         /// Restores the global bindings captured by <see cref="CaptureGlobalSnapshot"/>: global own
         /// properties (additions removed, deletions reinstated, overwritten values and flags reverted,
         /// prototype and extensibility restored), top-level let/const/class declarations cleared to the
-        /// captured set, RegExp legacy statics (<c>RegExp.$1</c> …) cleared, and interop wrapper identity
+        /// captured set, RegExp legacy statics (<c>RegExp.$1</c> 鈥? cleared, and interop wrapper identity
         /// caches reset. It also ends the previous evaluation cycle on the event loop: queued jobs are
-        /// discarded, and any promise registered before the restore — including one created for a CLR
-        /// <see cref="System.Threading.Tasks.Task"/> awaited from script — is dropped when it settles rather
+        /// discarded, and any promise registered before the restore 鈥?including one created for a CLR
+        /// <see cref="System.Threading.Tasks.Task"/> awaited from script 鈥?is dropped when it settles rather
         /// than resuming its continuation against the restored globals. Engine warm-up caches
-        /// (prepared-script handler trees and their inline caches) are preserved — re-running a cached
+        /// (prepared-script handler trees and their inline caches) are preserved 鈥?re-running a cached
         /// prepared script after a restore keeps warm-engine performance.
         /// </summary>
         /// <remarks>
@@ -119,7 +119,7 @@ public partial class Engine
         /// <b>This is a configuration-reuse primitive, not an isolation or security boundary.</b> It
         /// reverses the passive traces an evaluation leaves in the global scope; it does NOT reverse:
         /// mutations of built-in prototypes and other intrinsics (<c>Object.prototype.x = 1</c>, a frozen or
-        /// poisoned prototype — which can deliberately break or observe later evaluations), mutations inside
+        /// poisoned prototype 鈥?which can deliberately break or observe later evaluations), mutations inside
         /// object graphs reachable from restored bindings (<c>globalThis.config.x = 1</c> on a
         /// host-provided object persists), host CLR state changed through interop, <c>Symbol.for</c>
         /// registrations, or registered modules. Run mutually distrusting scripts on separate engines.
@@ -134,7 +134,7 @@ public partial class Engine
         /// engine through a promise: a fire-and-forget async function suspended on a host
         /// <see cref="System.Threading.Tasks.Task"/> never resumes after a restore, and a
         /// <see cref="RegisterPromise"/> handle registered before the restore no longer settles into the
-        /// engine — so register such a promise <em>after</em> the restore if it is meant to span one. It does
+        /// engine 鈥?so register such a promise <em>after</em> the restore if it is meant to span one. It does
         /// not cover the host calling back in by itself: invoking a function the previous evaluation handed
         /// you (<c>engine.Invoke</c>, a stored <c>ICallable</c>) runs that function against the restored
         /// surface, because that is a new evaluation the host asked for.
@@ -145,15 +145,15 @@ public partial class Engine
         /// evaluations has that update rolled back, because the contract is "return to this exact surface".
         /// One kind of host state is out of reach in the other direction: a descriptor subclass that
         /// overrides <see cref="Runtime.Descriptors.PropertyDescriptor.CustomValue"/> and keeps the value in
-        /// its own field rather than the inherited one is reinstated by reference but not reverted — see
+        /// its own field rather than the inherited one is reinstated by reference but not reverted 鈥?see
         /// <see cref="CaptureGlobalSnapshot"/>.
         /// </para>
         /// </remarks>
         /// <param name="snapshot">A snapshot captured from this engine.</param>
         /// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException"><paramref name="snapshot"/> was captured from another engine.</exception>
-        /// <exception cref="InvalidOperationException">An evaluation is in progress — script on the stack, or
-        /// an <c>EvaluateAsync</c>/<c>ExecuteAsync</c>/<c>InvokeAsync</c> Task still outstanding — or the
+        /// <exception cref="InvalidOperationException">An evaluation is in progress 鈥?script on the stack, or
+        /// an <c>EvaluateAsync</c>/<c>ExecuteAsync</c>/<c>InvokeAsync</c> Task still outstanding 鈥?or the
         /// engine's realm no longer has the global object the snapshot was taken from.</exception>
         public void RestoreGlobalSnapshot(GlobalSnapshot snapshot)
         {
@@ -168,8 +168,8 @@ public partial class Engine
                 Throw.ArgumentException("The snapshot was captured from a different engine.", nameof(snapshot));
             }
 
-            // IsEvaluationInProgress covers script on the stack — a re-entrant host callback trying to reset
-            // the globals out from under the code that called it — and host entries that run without pushing
+            // IsEvaluationInProgress covers script on the stack 鈥?a re-entrant host callback trying to reset
+            // the globals out from under the code that called it 鈥?and host entries that run without pushing
             // an execution context of their own, such as Engine.Call of a pure ClrFunction.
             //
             // It does not see a suspended EvaluateAsync: its synchronous phase has already run to completion,
@@ -194,7 +194,7 @@ public partial class Engine
         /// <remarks>
         /// <para>
         /// Equivalent to <c>try { action(); } finally { RestoreGlobalSnapshot(snapshot); }</c> and nothing
-        /// more. Exceptions from <paramref name="action"/> propagate — after the restore has run — and the
+        /// more. Exceptions from <paramref name="action"/> propagate 鈥?after the restore has run 鈥?and the
         /// restore's own guards are left to speak for themselves rather than being pre-validated here, so a
         /// foreign snapshot or an outstanding asynchronous evaluation fails exactly as
         /// <see cref="RestoreGlobalSnapshot"/> documents, once the action has already run.
@@ -207,7 +207,7 @@ public partial class Engine
         /// </para>
         /// <para>
         /// An <see cref="Engine"/> is single-threaded, so a host sharing one across requests still needs its
-        /// own lock around the whole call — the restore is only correct if nothing else is evaluating.
+        /// own lock around the whole call 鈥?the restore is only correct if nothing else is evaluating.
         /// Asynchronous work has to be awaited <em>inside</em> <paramref name="action"/>: an
         /// <c>EvaluateAsync</c> whose <see cref="System.Threading.Tasks.Task"/> is still outstanding when the
         /// action returns makes the restore throw.
@@ -257,7 +257,7 @@ public partial class Engine
     internal void ResetTransientEvaluationState()
     {
         // A continuation left behind by an unsettled promise would otherwise run during the NEXT
-        // evaluation's drain and observe — and mutate — the freshly restored globals. This is the eager
+        // evaluation's drain and observe 鈥?and mutate 鈥?the freshly restored globals. This is the eager
         // half; the fence for work that has not been enqueued yet is the generation bump in Restore.
         _eventLoop.Clear();
 
@@ -372,7 +372,7 @@ public sealed class GlobalSnapshot
     /// <para>
     /// The names are matched against the base definition of each declared override, so a member merely
     /// <em>named</em> like one of these does not trip the check and an override declared in an intermediate
-    /// class does. <c>Initialize</c> is deliberately absent — the in-box <c>GlobalObject</c> overrides it, and
+    /// class does. <c>Initialize</c> is deliberately absent 鈥?the in-box <c>GlobalObject</c> overrides it, and
     /// capture forces it to have run before reading anything.
     /// </para>
     /// </summary>
@@ -414,8 +414,10 @@ public sealed class GlobalSnapshot
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2070",
-        Justification = "Enumerates the declared methods of the global object's own type to detect overrides of ObjectInstance's storage virtuals. If the metadata has been trimmed away the walk finds nothing and capture proceeds, which is the pre-check behaviour — a host that trims its own global's metadata is not made less correct by the check being unable to run.")]
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070",
+        Justification = "Enumerates the declared methods of the global object's own type to detect overrides of ObjectInstance's storage virtuals. If the metadata has been trimmed away the walk finds nothing and capture proceeds, which is the pre-check behaviour - a host that trims its own global's metadata is not made less correct by the check being unable to run.")]
+    [UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2075",
+        Justification = "GetMethods on BaseType chain - type comes from runtime reflection on global object.")]
     private static string? FindStorageOverride(Type type)
     {
         const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
@@ -430,7 +432,7 @@ public sealed class GlobalSnapshot
                 }
 
                 // GetBaseDefinition returns the method itself for a newly introduced virtual, and the original
-                // declaration for an override — which is how a name collision on an unrelated member is told
+                // declaration for an override 鈥?which is how a name collision on an unrelated member is told
                 // apart from a real override of one of ours.
                 var baseDefinition = method.GetBaseDefinition();
                 if (baseDefinition == method)
@@ -531,8 +533,8 @@ public sealed class GlobalSnapshot
         finally
         {
             // THE INVARIANT: version counters and epochs are always BUMPED here, never restored to their
-            // captured values. Every dependent cache — the identifier global-binding cache, the member
-            // inline caches, the slot-chain memos — decides an entry is still valid by comparing against
+            // captured values. Every dependent cache 鈥?the identifier global-binding cache, the member
+            // inline caches, the slot-chain memos 鈥?decides an entry is still valid by comparing against
             // the current counter, so moving a counter BACKWARDS could make a stale entry from before the
             // capture compare equal again and be revalidated against state it never saw. That is the one
             // catastrophic failure mode of this design. A monotonic bump can only ever cause a cache miss,
@@ -546,7 +548,7 @@ public sealed class GlobalSnapshot
 
             // Same rule, applied to time rather than to storage: the event loop's generation only ever moves
             // forward, so a job stamped by an earlier cycle can never be mistaken for current work. Here
-            // rather than beside EventLoop.Clear so that a partial restore still ends the cycle — half a
+            // rather than beside EventLoop.Clear so that a partial restore still ends the cycle 鈥?half a
             // restored global surface must not be visible to the previous cycle's continuations either.
             engine.EventLoop.NextGeneration();
         }
@@ -568,7 +570,7 @@ public sealed class GlobalSnapshot
 
             ((IBuiltinShaped) global).BuiltinDescriptors = descriptors;
             // DeoptBuiltinShape is the only thing that leaves this mode, and it touches no state beyond
-            // BuiltinDescriptors and _properties — both rebuilt here — plus the _type bits that describe the
+            // BuiltinDescriptors and _properties 鈥?both rebuilt here 鈥?plus the _type bits that describe the
             // mode itself. Those must be RE-DERIVED rather than merely re-set: BuiltinShapeIndexAuthoritative
             // rides along with the mode, so entering it with a bare |= BuiltinShapeMode would leave a global
             // that had once deopted permanently without the fast-miss lane, in exactly the capture/restore
@@ -595,7 +597,7 @@ public sealed class GlobalSnapshot
         // The rebuilds above put the captured descriptor INSTANCE back wherever the live table held a
         // different one (or nothing), and dropped every key the capture did not have. What they cannot see
         // is the third case: the live table still holds the very descriptor that was captured, and script
-        // mutated it in place — a plain write updates Value in place, and defineProperty flips flags in
+        // mutated it in place 鈥?a plain write updates Value in place, and defineProperty flips flags in
         // place. Both are repaired here, against the same instance in either case.
         RepairDescriptors();
     }
@@ -687,7 +689,7 @@ public sealed class GlobalSnapshot
 
     /// <summary>
     /// A captured descriptor: the instance itself, plus the two pieces of its state that JavaScript can
-    /// mutate without replacing it — the attribute flags and the value slot.
+    /// mutate without replacing it 鈥?the attribute flags and the value slot.
     /// </summary>
     [StructLayout(LayoutKind.Auto)]
     private readonly record struct DescriptorState
@@ -723,7 +725,7 @@ public sealed class GlobalSnapshot
 
 #if DEBUG
             // GetSetPropertyDescriptor is the only descriptor whose getter/setter can be replaced in place,
-            // and the two setters that do it (SetGet/SetSet) only ever run on a descriptor being built —
+            // and the two setters that do it (SetGet/SetSet) only ever run on a descriptor being built 鈥?
             // defineProperty over an existing accessor allocates a new one. Nothing here could revert such
             // a mutation, so it must not be possible in the first place.
             Debug.Assert(
@@ -748,7 +750,7 @@ public sealed class GlobalSnapshot
             {
                 // Raw field again, so a CustomValue setter (which can write host CLR state, or refuse) is
                 // never invoked. For a descriptor that was still lazy at capture time this puts back the
-                // "not yet materialized" pair — null value, CustomJsValue flag — so the next read resolves
+                // "not yet materialized" pair 鈥?null value, CustomJsValue flag 鈥?so the next read resolves
                 // it again, which is exactly the captured state.
                 descriptor._value = Value;
             }
@@ -761,7 +763,7 @@ public sealed class GlobalSnapshot
         /// True for every ordinary descriptor, whose value is that field. False for a descriptor carrying
         /// <see cref="PropertyFlag.CustomJsValue"/> that is not one of the engine's own field-backed lazies:
         /// reads then come from the subclass's <see cref="PropertyDescriptor.CustomValue"/> override, which
-        /// may keep the value anywhere. Writing the inherited field would not revert such a descriptor — it
+        /// may keep the value anywhere. Writing the inherited field would not revert such a descriptor 鈥?it
         /// would leave the field disagreeing with the value reads resolve to, which is worse than not
         /// reverting, so the descriptor is reinstated by reference and its value left alone.
         /// </remarks>
@@ -779,3 +781,4 @@ public sealed class GlobalSnapshot
     [StructLayout(LayoutKind.Auto)]
     private readonly record struct LexicalBinding(Key Name, Binding Value);
 }
+

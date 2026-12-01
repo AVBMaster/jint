@@ -1,15 +1,15 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Jint.Runtime.Interop.Reflection;
 
-#pragma warning disable IL2067
-#pragma warning disable IL2075
-#pragma warning disable IL2077
-
 namespace Jint.Runtime.Interop;
 
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "GetOperatorOverloadMethods on annotation-guarded types.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2072", Justification = "GetProperties/GetMethods on types from GetInterfaces() 鈥?covered by method annotations.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2075", Justification = "GetInterfaces on annotation-guarded type.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2077", Justification = "Type fields store runtime types resolved from annotation-guarded inputs.")]
 internal sealed class TypeDescriptor
 {
     private static readonly ConcurrentDictionary<Type, TypeDescriptor> _cache = new();
@@ -158,7 +158,6 @@ internal sealed class TypeDescriptor
 
         foreach (var t in type.GetInterfaces())
         {
-#pragma warning disable IL2072
             AnalyzeType(
                 t,
                 out var isCollectionForSubType,
@@ -174,7 +173,6 @@ internal sealed class TypeDescriptor
                 out var genericContainsKeyMethodForSubType,
                 out var genericIndexerSetMethodForSubType,
                 out var genericRemoveMethodForSubType);
-#pragma warning restore IL2072
 
             isCollection |= isCollectionForSubType;
             isEnumerable |= isEnumerableForSubType;
@@ -331,7 +329,7 @@ internal sealed class TypeDescriptor
     private bool TryGetDictionaryValueReflection(object target, object key, out object? o)
     {
         // IDictionary<,>.TryGetValue / IReadOnlyDictionary<,>.TryGetValue do not throw KeyNotFoundException,
-        // but a custom implementation of either interface might — keep the catch defensively.
+        // but a custom implementation of either interface might 鈥?keep the catch defensively.
         try
         {
             object?[] parameters = [key, _valueType!.IsValueType ? Activator.CreateInstance(_valueType) : null];
@@ -434,7 +432,7 @@ internal sealed class TypeDescriptor
     /// <summary>
     /// Whether the compiled setter may cast <paramref name="value"/> straight to the dictionary's value
     /// type. Reflection additionally performs widening conversions, which an <c>unbox.any</c> cannot do, so
-    /// anything not already an instance keeps the reflection path — as does a <see langword="null"/> for a
+    /// anything not already an instance keeps the reflection path 鈥?as does a <see langword="null"/> for a
     /// non-nullable value type, whose <see cref="ArgumentException"/> is the established behaviour.
     /// </summary>
     private bool ValueFitsCompiledLane(object? value)
@@ -491,3 +489,4 @@ internal sealed class TypeDescriptor
         }
     }
 }
+

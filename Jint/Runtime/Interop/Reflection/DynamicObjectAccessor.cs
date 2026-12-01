@@ -1,10 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using Jint.Native;
 
-#pragma warning disable IL2092
-
 namespace Jint.Runtime.Interop.Reflection;
 
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL3050", Justification = "DynamicObject.TryGetMember/TrySetMember require dynamic code.")]
 internal sealed class DynamicObjectAccessor : ReflectionAccessor
 {
     private JintSetMemberBinder? _setter;

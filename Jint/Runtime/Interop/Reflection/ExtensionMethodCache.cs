@@ -6,9 +6,6 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Jint.Extensions;
 
-#pragma warning disable IL2067
-#pragma warning disable IL2070
-
 namespace Jint.Runtime.Interop.Reflection;
 
 /// <summary>
@@ -16,6 +13,8 @@ namespace Jint.Runtime.Interop.Reflection;
 /// engines rather than merely shareable: <see cref="Build"/> interns one instance per distinct ordered
 /// container type list, so engines configured alike hold the very same lookup.
 /// </summary>
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2067", Justification = "GetExtensionMethods on runtime type.")]
+[UnconditionalSuppressMessage("Microsoft-ILAnalysis", "IL2070", Justification = "GetInterfaces on runtime type.")]
 internal sealed class ExtensionMethodCache
 {
     internal static readonly ExtensionMethodCache Empty = new(new Dictionary<Type, MethodInfo[]>());
